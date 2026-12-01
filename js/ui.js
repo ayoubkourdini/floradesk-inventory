@@ -3,6 +3,7 @@ import { plants } from "./state.js";
 const plantsGrid = document.getElementById("plants-grid")
 
 export function renderPlants (){
+    plantsGrid.innerHTML = ""
     plants.forEach(plant => {
        const carte = document.createElement("div")
        carte.textContent = plant.name

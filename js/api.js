@@ -8,7 +8,9 @@ export async function loadPlants() {
         }
         const data = await response.json()
         plants.push(...data.plants)
+        return true
     } catch (error) {
         console.error("Échec du chargement : ", error)
-    }
+        return false
+    }   
 }
