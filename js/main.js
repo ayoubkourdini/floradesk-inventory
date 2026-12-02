@@ -1,5 +1,7 @@
 import { loadPlants } from "./api.js";
 import { renderPlants, afficherKpis } from "./ui.js";
+import { plants } from "./state.js";
+import { validerPlante } from "./validation.js";
 
 const plantsGrid = document.getElementById("plants-grid")
 
@@ -16,3 +18,62 @@ async function init() {
 }
 init()
 
+
+const plantForm = document.getElementById("plant-form")
+const nomInput = document.getElementById("nom")
+const categorieInput = document.getElementById("categorie")
+const expositionInput = document.getElementById("exposition")
+const quantiteInput = document.getElementById("quantite")
+const prixInput = document.getElementById("prix")
+const imageInput = document.getElementById("image")
+
+const erreurNom = document.getElementById("erreur-nom")
+const erreurCategorie = document.getElementById("erreur-categorie")
+const erreurExposition = document.getElementById("erreur-exposition")
+const erreurQuantite = document.getElementById("erreur-quantite")
+const erreurPrix = document.getElementById("erreur-prix")
+const erreurImage = document.getElementById("erreur-image")
+
+const succesMessage = document.getElementById("success-message")
+
+plantForm.addEventListener("submit", (event) => {
+    event.preventDefault()
+    succesMessage.textContent = "";
+    [erreurNom, erreurCategorie, erreurExposition, erreurQuantite, erreurPrix, erreurImage].forEach(erreur => erreur.textContent = "")
+    const newPlant = {}
+    let id
+
+    do {
+        id = crypto.randomUUID()
+    } while (plants.some(plant => plant.id === id))
+    
+    newPlant.id = id
+    newPlant.name = nomInput.value.trim()
+    newPlant.category = categorieInput.value.trim()
+    newPlant.exposition = expositionInput.value.trim()
+    newPlant.quantity = quantiteInput.value
+    newPlant.price = prixInput.value
+    newPlant.image = imageInput.value.trim()
+
+
+
+    const erreurs = validerPlante(newPlant)
+    console.log(erreurs)
+    if(Object.keys(erreurs).length > 0){
+        erreurNom.textContent = erreurs.name
+        erreurCategorie.textContent = erreurs.category
+        erreurExposition.textContent = erreurs.exposition
+        erreurQuantite.textContent = erreurs.quantity
+        erreurPrix.textContent = erreurs.price
+        erreurImage.textContent = erreurs.image
+        return
+    }
+
+    newPlant.price = Number(newPlant.price.replace(",", "."))
+    newPlant.quantity = Number(newPlant.quantity)
+    plants.push(newPlant)
+    succesMessage.textContent = "Plante ajoutée."
+    renderPlants()
+    afficherKpis()
+    plantForm.reset()
+})
