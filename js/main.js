@@ -71,7 +71,7 @@ plantForm.addEventListener("submit", (event) => {
     newPlant.price = prixInput.value
     newPlant.image = imageInput.value.trim()
 
-        const erreurs = validerPlante(newPlant)
+    const erreurs = validerPlante(newPlant)
     console.log(erreurs)
     if(Object.keys(erreurs).length > 0){
         erreurNom.textContent = erreurs.name
@@ -96,11 +96,11 @@ plantForm.addEventListener("submit", (event) => {
         plantToUpdate.name = newPlant.name
         plantToUpdate.category = newPlant.category 
         plantToUpdate.exposition = newPlant.exposition 
-        plantToUpdate.quantity = newPlant.quantity 
-        plantToUpdate.price = newPlant.price 
+        plantToUpdate.quantity = Number(newPlant.quantity)
+        plantToUpdate.price = Number(newPlant.price.replace(",", "."))
         plantToUpdate.image = newPlant.image 
     }
-
+    
     newPlant.price = Number(newPlant.price.replace(",", "."))
     newPlant.quantity = Number(newPlant.quantity)
     succesMessage.textContent = "Plante ajoutée."
