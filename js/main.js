@@ -1,6 +1,5 @@
 import { loadPlants } from "./api.js";
-import { plants } from "./state.js";
-import { renderPlants } from "./ui.js";
+import { renderPlants, afficherKpis } from "./ui.js";
 
 const plantsGrid = document.getElementById("plants-grid")
 
@@ -12,6 +11,8 @@ async function init() {
         return
     }
     renderPlants()
+    afficherKpis()
+
 }
 init()
 
