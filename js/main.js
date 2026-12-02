@@ -27,6 +27,8 @@ const quantiteInput = document.getElementById("quantite")
 const prixInput = document.getElementById("prix")
 const imageInput = document.getElementById("image")
 
+let plantIdEnModification = null;
+
 const erreurNom = document.getElementById("erreur-nom")
 const erreurCategorie = document.getElementById("erreur-categorie")
 const erreurExposition = document.getElementById("erreur-exposition")
@@ -36,18 +38,32 @@ const erreurImage = document.getElementById("erreur-image")
 
 const succesMessage = document.getElementById("success-message")
 
+plantsGrid.addEventListener("click", (e) => {
+    let editButton;
+    if(e.target.closest('[data-action="edit"]')){
+        editButton = e.target.closest('[data-action="edit"]')
+        const carteCliquee = editButton.closest("div")
+        const plantId = carteCliquee.dataset.id
+        const plantToEdit = plants.find((plant)=>{
+            return plant.id === plantId
+        })
+        console.log(plantToEdit)
+        nomInput.value = plantToEdit.name
+        categorieInput.value = plantToEdit.category
+        expositionInput.value = plantToEdit.exposition
+        quantiteInput.value = plantToEdit.quantity
+        prixInput.value = plantToEdit.price
+        imageInput.value = plantToEdit.image
+        plantIdEnModification = plantToEdit.id
+    }
+})
+
 plantForm.addEventListener("submit", (event) => {
     event.preventDefault()
     succesMessage.textContent = "";
     [erreurNom, erreurCategorie, erreurExposition, erreurQuantite, erreurPrix, erreurImage].forEach(erreur => erreur.textContent = "")
     const newPlant = {}
-    let id
 
-    do {
-        id = crypto.randomUUID()
-    } while (plants.some(plant => plant.id === id))
-    
-    newPlant.id = id
     newPlant.name = nomInput.value.trim()
     newPlant.category = categorieInput.value.trim()
     newPlant.exposition = expositionInput.value.trim()
@@ -55,9 +71,7 @@ plantForm.addEventListener("submit", (event) => {
     newPlant.price = prixInput.value
     newPlant.image = imageInput.value.trim()
 
-
-
-    const erreurs = validerPlante(newPlant)
+        const erreurs = validerPlante(newPlant)
     console.log(erreurs)
     if(Object.keys(erreurs).length > 0){
         erreurNom.textContent = erreurs.name
@@ -69,9 +83,26 @@ plantForm.addEventListener("submit", (event) => {
         return
     }
 
+    if(plantIdEnModification === null){
+        let id
+
+        do {
+            id = crypto.randomUUID()
+        } while (plants.some(plant => plant.id === id))
+        newPlant.id = id
+        plants.push(newPlant)
+    }else {
+        const plantToUpdate = plants.find((plant) => plant.id === plantIdEnModification)
+        plantToUpdate.name = newPlant.name
+        plantToUpdate.category = newPlant.category 
+        plantToUpdate.exposition = newPlant.exposition 
+        plantToUpdate.quantity = newPlant.quantity 
+        plantToUpdate.price = newPlant.price 
+        plantToUpdate.image = newPlant.image 
+    }
+
     newPlant.price = Number(newPlant.price.replace(",", "."))
     newPlant.quantity = Number(newPlant.quantity)
-    plants.push(newPlant)
     succesMessage.textContent = "Plante ajoutée."
     renderPlants()
     afficherKpis()

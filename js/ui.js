@@ -39,8 +39,19 @@ export function renderPlants (){
         );
         carte.appendChild(badge)
        }
+       const btn = document.createElement("button")
+       btn.dataset.action = "edit"
+       btn.textContent = "Modifier"
+       btn.className = "bg-[#355c4a] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#294333] transition cursor-pointer"
        carte.className = "bg-white p-4 rounded-xl shadow-lg hover:shadow-xl transition"
+       carte.appendChild(btn)
        plantsGrid.appendChild(carte)
+       
+       btn.addEventListener("click", () => {
+        const carteCliquee = btn.closest("div")
+        const plantId = carteCliquee.dataset.id
+        const plantToEdit = plants.find((plant) => plant.id === plantId)
+       })
     });
 }
 
