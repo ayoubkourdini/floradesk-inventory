@@ -1,7 +1,7 @@
 import { loadPlants } from "./api.js";
 import { renderPlants, afficherKpis } from "./ui.js";
 import { plants } from "./state.js";
-import { validerPlante } from "./validation.js";
+import { validerPlante, validerChamp } from "./validation.js";
 
 const plantsGrid = document.getElementById("plants-grid")
 
@@ -37,30 +37,112 @@ const erreurPrix = document.getElementById("erreur-prix")
 const erreurImage = document.getElementById("erreur-image")
 
 const succesMessage = document.getElementById("success-message")
+const erreurMessage = document.getElementById("erreur-message")
+
+function gererValidationChamp(input){
+    const fieldName = input.name
+    const value = input.value
+    const messageErreur = validerChamp(fieldName, value)
+    let elementErreur;
+    
+   switch (fieldName) {
+    case "nom":
+        elementErreur = erreurNom;
+        break;
+    case "categorie":
+        elementErreur = erreurCategorie;
+        break;
+    case "exposition":
+        elementErreur = erreurExposition;
+        break;
+    case "quantite":
+        elementErreur = erreurQuantite;
+        break;
+    case "prix":
+        elementErreur = erreurPrix;
+        break;
+    case "image":
+        elementErreur = erreurImage;
+        break;
+    default:
+        return;
+}
+
+elementErreur.textContent = messageErreur
+console.log(fieldName);
+}
+
+[nomInput, quantiteInput, prixInput, imageInput].forEach(input => {
+    input.addEventListener("input", () => {
+        gererValidationChamp(input);
+    });
+});
+
+[categorieInput, expositionInput].forEach(input => {
+    input.addEventListener("change", () => {
+        gererValidationChamp(input);
+    });
+});
 
 plantsGrid.addEventListener("click", (e) => {
-    let editButton;
     if(e.target.closest('[data-action="edit"]')){
-        editButton = e.target.closest('[data-action="edit"]')
+        const editButton = e.target.closest('[data-action="edit"]')
         const carteCliquee = editButton.closest("div")
         const plantId = carteCliquee.dataset.id
         const plantToEdit = plants.find((plant)=>{
             return plant.id === plantId
         })
-        console.log(plantToEdit)
-        nomInput.value = plantToEdit.name
-        categorieInput.value = plantToEdit.category
-        expositionInput.value = plantToEdit.exposition
-        quantiteInput.value = plantToEdit.quantity
-        prixInput.value = plantToEdit.price
-        imageInput.value = plantToEdit.image
-        plantIdEnModification = plantToEdit.id
+        if(!plantToEdit){
+            succesMessage.textContent = ""
+            erreurMessage.textContent = "plante introuvable. Impossible de modifier cette plante."
+            plantForm.reset()
+            plantIdEnModification = null
+            return
+        }
+            erreurMessage.textContent = ""
+            succesMessage.textContent = "";
+            nomInput.value = plantToEdit.name
+            categorieInput.value = plantToEdit.category
+            expositionInput.value = plantToEdit.exposition
+            quantiteInput.value = plantToEdit.quantity
+            prixInput.value = plantToEdit.price
+            imageInput.value = plantToEdit.image
+            plantIdEnModification = plantToEdit.id
+    }
+})
+
+plantsGrid.addEventListener("click", (e) => {
+    let deleteButton;
+    if(e.target.closest('[data-action="delete"]')) {
+        deleteButton = e.target.closest('[data-action="delete"]')
+        const carteCliquee = deleteButton.closest("div")
+        const plantId = carteCliquee.dataset.id
+        const plantToDelete = plants.find((plant) => {
+            return plant.id === plantId
+        })
+        if(!plantToDelete){
+            succesMessage.textContent = ""
+            erreurMessage.textContent = "plante introuvable. Impossible de supprimer cette plante."
+            return
+        }
+            erreurMessage.textContent = ""
+            succesMessage.textContent = ""
+            const plantIndex = plants.indexOf(plantToDelete)
+            plants.splice(plantIndex, 1)
+            succesMessage.textContent = "Plante supprimée."
+            if(plantToDelete.id === plantIdEnModification){
+                plantForm.reset()
+                plantIdEnModification = null
+            }
+            renderPlants()
+            afficherKpis()
     }
 })
 
 plantForm.addEventListener("submit", (event) => {
     event.preventDefault()
     succesMessage.textContent = "";
+    erreurMessage.textContent = "";
     [erreurNom, erreurCategorie, erreurExposition, erreurQuantite, erreurPrix, erreurImage].forEach(erreur => erreur.textContent = "")
     const newPlant = {}
 
@@ -72,7 +154,7 @@ plantForm.addEventListener("submit", (event) => {
     newPlant.image = imageInput.value.trim()
 
     const erreurs = validerPlante(newPlant)
-    console.log(erreurs)
+    
     if(Object.keys(erreurs).length > 0){
         erreurNom.textContent = erreurs.name
         erreurCategorie.textContent = erreurs.category
@@ -83,6 +165,9 @@ plantForm.addEventListener("submit", (event) => {
         return
     }
 
+    newPlant.price = Number(newPlant.price.replace(",", "."))
+    newPlant.quantity = Number(newPlant.quantity)
+
     if(plantIdEnModification === null){
         let id
 
@@ -91,20 +176,29 @@ plantForm.addEventListener("submit", (event) => {
         } while (plants.some(plant => plant.id === id))
         newPlant.id = id
         plants.push(newPlant)
+        succesMessage.textContent = "Plante ajoutée."
     }else {
         const plantToUpdate = plants.find((plant) => plant.id === plantIdEnModification)
+        if (!plantToUpdate) {
+            succesMessage.textContent = ""
+            erreurMessage.textContent = "plante introuvable."
+            plantForm.reset()
+            plantIdEnModification = null
+            return
+        } else {
         plantToUpdate.name = newPlant.name
         plantToUpdate.category = newPlant.category 
         plantToUpdate.exposition = newPlant.exposition 
-        plantToUpdate.quantity = Number(newPlant.quantity)
-        plantToUpdate.price = Number(newPlant.price.replace(",", "."))
+        plantToUpdate.quantity = newPlant.quantity
+        plantToUpdate.price = newPlant.price
         plantToUpdate.image = newPlant.image 
+        succesMessage.textContent = "Plante modifiée."
+        }
     }
     
-    newPlant.price = Number(newPlant.price.replace(",", "."))
-    newPlant.quantity = Number(newPlant.quantity)
-    succesMessage.textContent = "Plante ajoutée."
+   
     renderPlants()
     afficherKpis()
     plantForm.reset()
+    plantIdEnModification = null
 })

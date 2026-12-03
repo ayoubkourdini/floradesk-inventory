@@ -39,19 +39,20 @@ export function renderPlants (){
         );
         carte.appendChild(badge)
        }
-       const btn = document.createElement("button")
-       btn.dataset.action = "edit"
-       btn.textContent = "Modifier"
-       btn.className = "bg-[#355c4a] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#294333] transition cursor-pointer"
+       const editBtn = document.createElement("button")
+       editBtn.dataset.action = "edit"
+       editBtn.textContent = "Modifier"
+       editBtn.className = "bg-[#355c4a] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#294333] transition cursor-pointer"
+
+       const deleteBtn = document.createElement("button")
+       deleteBtn.dataset.action = "delete"
+       deleteBtn.textContent = "Delete"
+       deleteBtn.className = "bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#294333] transition cursor-pointer"
+
        carte.className = "bg-white p-4 rounded-xl shadow-lg hover:shadow-xl transition"
-       carte.appendChild(btn)
+       carte.appendChild(editBtn)
+       carte.appendChild(deleteBtn)
        plantsGrid.appendChild(carte)
-       
-       btn.addEventListener("click", () => {
-        const carteCliquee = btn.closest("div")
-        const plantId = carteCliquee.dataset.id
-        const plantToEdit = plants.find((plant) => plant.id === plantId)
-       })
     });
 }
 
