@@ -2,13 +2,13 @@ import { plants } from "./state.js";
 
 const plantsGrid = document.getElementById("plants-grid")
 
-export function renderPlants (){
+export function renderPlants (liste = plants){
     plantsGrid.innerHTML = ""
-    if( plants.length === 0){
+    if( liste.length === 0){
         plantsGrid.textContent = "Aucune plante dans l'inventaire"
         return
     }
-    plants.forEach(plant => {
+    liste.forEach(plant => {
        const carte = document.createElement("div")
        carte.dataset.id = plant.id
        carte.textContent = plant.name

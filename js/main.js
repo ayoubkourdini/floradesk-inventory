@@ -39,6 +39,10 @@ const erreurImage = document.getElementById("erreur-image")
 const succesMessage = document.getElementById("success-message")
 const erreurMessage = document.getElementById("erreur-message")
 
+const rechercheInput = document.getElementById("recherche")
+const filtreCategorie = document.getElementById("filtre-categorie")
+const triSelect = document.getElementById("tri")
+
 function gererValidationChamp(input){
     const fieldName = input.name
     const value = input.value
@@ -83,6 +87,49 @@ console.log(fieldName);
         gererValidationChamp(input);
     });
 });
+
+rechercheInput.addEventListener("input", () => {
+   const texteRecherche =  rechercheInput.value.toLowerCase().trim()
+   const plantsFiltres =  plants.filter((plant) => plant.name.toLowerCase().trim().includes(texteRecherche))
+   renderPlants(plantsFiltres)
+})
+
+filtreCategorie.addEventListener("change", () => {
+    const selectedCetegorie = filtreCategorie.value
+    if(selectedCetegorie === ""){
+        renderPlants()
+    }else {
+        const filtredCategories = plants.filter((plante) => {
+            return plante.category === selectedCetegorie
+        })
+        renderPlants(filtredCategories)
+    }
+})
+
+triSelect.addEventListener("change", () => {
+    const selectTri = triSelect.value
+    if(selectTri === ""){
+        renderPlants()
+    }else {
+        const valeurTri = [...plants].sort((a, b) => {
+            switch (selectTri) {
+                case "nom-asc":
+                    return a.name.localeCompare(b.name);
+                case "nom-desc":
+                    return b.name.localeCompare(a.name)
+                case "prix-asc":
+                    return a.price-b.price
+                case "prix-desc":
+                    return b.price-a.price
+                case "quantite":
+                    return a.quantity-b.quantity
+            }
+        })
+        renderPlants(valeurTri)
+    }
+})
+
+
 
 plantsGrid.addEventListener("click", (e) => {
     if(e.target.closest('[data-action="edit"]')){
