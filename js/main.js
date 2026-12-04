@@ -1,5 +1,5 @@
-import { loadPlants } from "./api.js";
-import { renderPlants, afficherKpis } from "./ui.js";
+import { loadPlants, getCoordinates, getWeather} from "./api.js";
+import { renderPlants, afficherKpis, renderWeather } from "./ui.js";
 import { plants } from "./state.js";
 import { validerPlante, validerChamp } from "./validation.js";
 
@@ -42,6 +42,11 @@ const erreurMessage = document.getElementById("erreur-message")
 const rechercheInput = document.getElementById("recherche")
 const filtreCategorie = document.getElementById("filtre-categorie")
 const triSelect = document.getElementById("tri")
+
+// const weatherSection = document.getElementById("meteo")
+const villeInput = document.getElementById("ville")
+const weatherResult = document.getElementById("meteo-resultat")
+const weatherForm = document.getElementById("weather-form") 
 
 function gererValidationChamp(input){
     const fieldName = input.name
@@ -129,6 +134,31 @@ triSelect.addEventListener("change", () => {
     }
 })
 
+weatherForm.addEventListener("submit", async (event)=> {
+    event.preventDefault()
+    const ville = villeInput.value.toLowerCase().trim()
+    if(ville === ""){
+        weatherResult.textContent =  "Veuillez saisir le nom d'une ville."
+        return
+    }
+    try {
+        const coordinates = await getCoordinates(ville)
+        if (!coordinates || coordinates.name.toLowerCase() !== ville) {
+            weatherResult.textContent = "Ville introuvable. Veuillez saisir un nom de ville valide."
+            return
+        }
+        const weather = await getWeather(coordinates.latitude, coordinates.longitude)
+
+        if(!weather){
+            weatherResult.textContent = "Impossible de récupérer les données météorologiques. Vérifiez votre connexion Internet et réessayez."
+            return
+        }
+        renderWeather(weather)
+    }catch (error){
+        console.error(error)
+        weatherResult.textContent = "Une erreur inattendue s'est produite."
+     }
+})
 
 
 plantsGrid.addEventListener("click", (e) => {

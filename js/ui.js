@@ -1,6 +1,8 @@
 import { plants } from "./state.js";
 
 const plantsGrid = document.getElementById("plants-grid")
+const weatherResult = document.getElementById("meteo-resultat")
+
 
 export function renderPlants (liste = plants){
     plantsGrid.innerHTML = ""
@@ -86,4 +88,8 @@ export function afficherKpis(){
     referencesElement.textContent = kpis.References
     unitesElement.textContent = kpis.unitesEnStock
     valeurElement.textContent = kpis.valeurInventaire
+}
+
+export function renderWeather(weather){
+    weatherResult.textContent = "Température : " + weather.temperature_2m + " °C" + " Précipitations : " + weather.precipitation + " mm" + " Vitesse du vent : " + weather.wind_speed_10m + " km/h"
 }
