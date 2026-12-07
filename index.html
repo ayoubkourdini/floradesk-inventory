@@ -53,28 +53,28 @@
 
 
 
-<section id="meteo" aria-labelledby="titre-meteo" class="bg-sky-100 border border-sky-200 rounded-2xl p-5">
-    <h2 id="titre-meteo" class="font-bold text-sky-900 mb-3">☁️ Météo de la pépinière</h2>
+        <section id="meteo" aria-labelledby="titre-meteo" class="bg-sky-100 border border-sky-200 rounded-2xl p-5">
+            <h2 id="titre-meteo" class="font-bold text-sky-900 mb-3">☁️ Météo de la pépinière</h2>
 
-    <form id="weather-form" class="flex flex-col lg:flex-row gap-4 lg:items-center">
-        <div class="flex gap-2 lg:w-96">
-            <label for="ville" class="sr-only">Ville</label>
-            <input id="ville" type="text" placeholder="Ex : Casablanca"
-                class="flex-1 rounded-lg border border-sky-300 px-3 py-2">
+            <form id="weather-form" class="flex flex-col lg:flex-row gap-4 lg:items-center">
+                <div class="flex gap-2 lg:w-96">
+                    <label for="ville" class="sr-only">Ville</label>
+                    <input id="ville" type="text" placeholder="Ex : Casablanca"
+                        class="flex-1 rounded-lg border border-sky-300 px-3 py-2">
 
-            <button id="btn-meteo" type="submit"
-                class="bg-sky-600 text-white rounded-lg px-4 py-2 hover:bg-sky-700">
-                OK
-            </button>
-        </div>
+                    <button id="btn-meteo" type="submit"
+                        class="bg-sky-600 text-white rounded-lg px-4 py-2 hover:bg-sky-700">
+                        OK
+                    </button>
+                </div>
 
-        <div id="meteo-resultat" aria-live="polite" class="flex flex-wrap gap-x-6 gap-y-1 text-sky-900">
-            <p>-- °C</p>
-            <p>-- km/h</p>
-            <p>-- mm</p>
-        </div>
-    </form>
-</section>
+                <div id="meteo-resultat" aria-live="polite" class="flex flex-wrap gap-x-6 gap-y-1 text-sky-900">
+                    <p>-- °C</p>
+                    <p>-- km/h</p>
+                    <p>-- mm</p>
+                </div>
+            </form>
+        </section>
 
 
 
@@ -178,7 +178,6 @@
                     <p id="erreur-message" class="text-green-600 text-sm"></p>
                 </form>
             </section>
-
         </div>
     </main>
 
