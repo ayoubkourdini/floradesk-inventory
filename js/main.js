@@ -43,7 +43,6 @@ const rechercheInput = document.getElementById("recherche")
 const filtreCategorie = document.getElementById("filtre-categorie")
 const triSelect = document.getElementById("tri")
 
-// const weatherSection = document.getElementById("meteo")
 const villeInput = document.getElementById("ville")
 const weatherResult = document.getElementById("meteo-resultat")
 const weatherForm = document.getElementById("weather-form") 
@@ -81,6 +80,33 @@ elementErreur.textContent = messageErreur
 console.log(fieldName);
 }
 
+function applyFiltersAndSort() {
+    const searchTerm = rechercheInput.value.toLowerCase().trim()
+    let filteredPlants = [...plants].filter((plant) => plant.name.toLowerCase().trim().includes(searchTerm) || plant.scientificName.toLowerCase().trim().includes(searchTerm))
+    const selectedCategory = filtreCategorie.value
+    const sortOption = triSelect.value
+    if(selectedCategory !== ""){
+        filteredPlants = filteredPlants.filter((plante)=> plante.category === selectedCategory)
+    }
+    if(sortOption !== ""){
+        filteredPlants.sort((a, b)=>{
+            switch (sortOption) {
+                case "nom-asc":
+                    return a.name.localeCompare(b.name);
+                case "nom-desc":
+                    return b.name.localeCompare(a.name)
+                case "prix-asc":
+                    return a.price-b.price
+                case "prix-desc":
+                    return b.price-a.price
+                case "quantite":
+                    return a.quantity-b.quantity
+            }
+        })
+    }
+    return filteredPlants
+}
+
 [nomInput, quantiteInput, prixInput, imageInput].forEach(input => {
     input.addEventListener("input", () => {
         gererValidationChamp(input);
@@ -94,44 +120,15 @@ console.log(fieldName);
 });
 
 rechercheInput.addEventListener("input", () => {
-   const texteRecherche =  rechercheInput.value.toLowerCase().trim()
-   const plantsFiltres =  plants.filter((plant) => plant.name.toLowerCase().trim().includes(texteRecherche))
-   renderPlants(plantsFiltres)
+    renderPlants(applyFiltersAndSort())
 })
 
 filtreCategorie.addEventListener("change", () => {
-    const selectedCetegorie = filtreCategorie.value
-    if(selectedCetegorie === ""){
-        renderPlants()
-    }else {
-        const filtredCategories = plants.filter((plante) => {
-            return plante.category === selectedCetegorie
-        })
-        renderPlants(filtredCategories)
-    }
+    renderPlants(applyFiltersAndSort())
 })
 
 triSelect.addEventListener("change", () => {
-    const selectTri = triSelect.value
-    if(selectTri === ""){
-        renderPlants()
-    }else {
-        const valeurTri = [...plants].sort((a, b) => {
-            switch (selectTri) {
-                case "nom-asc":
-                    return a.name.localeCompare(b.name);
-                case "nom-desc":
-                    return b.name.localeCompare(a.name)
-                case "prix-asc":
-                    return a.price-b.price
-                case "prix-desc":
-                    return b.price-a.price
-                case "quantite":
-                    return a.quantity-b.quantity
-            }
-        })
-        renderPlants(valeurTri)
-    }
+    renderPlants(applyFiltersAndSort())
 })
 
 weatherForm.addEventListener("submit", async (event)=> {
@@ -143,7 +140,7 @@ weatherForm.addEventListener("submit", async (event)=> {
     }
     try {
         const coordinates = await getCoordinates(ville)
-        if (!coordinates || coordinates.name.toLowerCase() !== ville) {
+        if (!coordinates) {
             weatherResult.textContent = "Ville introuvable. Veuillez saisir un nom de ville valide."
             return
         }
@@ -202,6 +199,7 @@ plantsGrid.addEventListener("click", (e) => {
             erreurMessage.textContent = "plante introuvable. Impossible de supprimer cette plante."
             return
         }
+        
             erreurMessage.textContent = ""
             succesMessage.textContent = ""
             const plantIndex = plants.indexOf(plantToDelete)
@@ -211,7 +209,7 @@ plantsGrid.addEventListener("click", (e) => {
                 plantForm.reset()
                 plantIdEnModification = null
             }
-            renderPlants()
+            renderPlants(applyFiltersAndSort())
             afficherKpis()
     }
 })
@@ -274,7 +272,7 @@ plantForm.addEventListener("submit", (event) => {
     }
     
    
-    renderPlants()
+    renderPlants(applyFiltersAndSort())
     afficherKpis()
     plantForm.reset()
     plantIdEnModification = null
