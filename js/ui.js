@@ -13,11 +13,14 @@ export function renderPlants (liste = plants){
     liste.forEach(plant => {
        const carte = document.createElement("div")
        carte.dataset.id = plant.id
-       carte.textContent = plant.name
        const img = document.createElement("img")
        img.src = plant.image
        img.className = "w-full h-40 object-cover rounded-lg mb-3"
        carte.appendChild(img)
+       const title = document.createElement("h3")
+       title.textContent = plant.name
+       title.className = "text-lg font-bold text-stone-800 mb-3"
+       carte.appendChild(title)
        const category = document.createElement("p")
        category.textContent = plant.category
        carte.appendChild(category)
@@ -31,13 +34,7 @@ export function renderPlants (liste = plants){
         const badge = document.createElement("span")
         badge.textContent = "Stock critique"
         badge.classList.add(
-            "bg-red-500",
-            "text-white",
-            "text-xs",
-            "font-bold",
-            "px-2",
-            "py-1",
-            "rounded-full"
+            "bg-red-500","text-white","text-xs","font-bold","px-2","py-1","rounded-full","block","w-fit","mt-2","mb-2"
         );
         carte.appendChild(badge)
        }
@@ -49,7 +46,7 @@ export function renderPlants (liste = plants){
        const deleteBtn = document.createElement("button")
        deleteBtn.dataset.action = "delete"
        deleteBtn.textContent = "Delete"
-       deleteBtn.className = "bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#294333] transition cursor-pointer"
+       deleteBtn.className = "bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#294333] transition cursor-pointer ml-2"
 
        carte.className = "bg-white p-4 rounded-xl shadow-lg hover:shadow-xl transition"
        carte.appendChild(editBtn)
